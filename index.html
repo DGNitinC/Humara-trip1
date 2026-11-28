@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070910" />
+  <title>Timepass — Doston Ka All-in-One Adda</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg:#070910; --card:rgba(18,22,42,0.84); --border:rgba(255,255,255,0.13);
+      --p1:#FF6B35; --p2:#FF2E93; --p3:#8A4FFF; --accent:#00E5D1; --gold:#FFC857;
+      --danger:#FF4D6D; --success:#2EE59D; --text:#F7F9FF; --muted:#9AA5CE;
+      --grad:linear-gradient(135deg,var(--p1),var(--p2),var(--p3));
+      --grad-accent:linear-gradient(135deg,var(--accent),var(--p3));
+    }
+    body.page-HOME-morning { --p1:#FF9F1C; --p2:#FF6B35; --p3:#FFBF69; --accent:#2EC4B6; }
+    body.page-HOME-evening { --p1:#FF6B35; --p2:#FF2E93; --p3:#8A4FFF; --accent:#00E5D1; }
+    body.page-HOME-night   { --p1:#7B2CBF; --p2:#5A189A; --p3:#3C096C; --accent:#00F5D4; }
+    body.page-PLANS        { --p1:#00BBF9; --p2:#00F5D4; --p3:#4361EE; --accent:#FFC857; }
+    body.page-FUN          { --p1:#FFBE0B; --p2:#FB5607; --p3:#FF006E; --accent:#3A86FF; }
+    body.page-AI           { --p1:#9B5DE5; --p2:#F15BB5; --p3:#00BBF9; --accent:#00F5D4; }
+    body.page-SUPPORT      { --p1:#10B981; --p2:#059669; --p3:#D97706; --accent:#34D399; }
+    body.detail-WEEKLY     { --p1:#E63946; --p2:#FF4D6D; --p3:#FFB703; --accent:#FFD166; }
+    body.detail-FUTURE     { --p1:#00B4D8; --p2:#0077B6; --p3:#7209B7; --accent:#90E0EF; }
+
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body {
+      margin:0; padding:0; background:var(--bg); color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      min-height:100vh; overflow-x:hidden;
+    }
+    .ambient { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .orb { position:absolute; border-radius:50%; filter:blur(90px); opacity:0.28; transition:background .5s; }
+    .o1 { width:270px; height:270px; background:var(--p1); top:-80px; left:-60px; }
+    .o2 { width:300px; height:300px; background:var(--p3); bottom:10%; right:-80px; }
+    .o3 { width:210px; height:210px; background:var(--accent); top:45%; left:-70px; opacity:0.18; }
+
+    .shell { position:relative; z-index:1; max-width:480px; margin:0 auto; min-height:100vh; padding:14px 14px 104px; }
+    .glass {
+      background:var(--card); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+      border:1px solid var(--border); border-radius:22px; padding:15px;
+      box-shadow:0 12px 32px rgba(0,0,0,0.4);
+    }
+    .glass-hero {
+      background:linear-gradient(135deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02));
+      backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+      border:1px solid rgba(255,255,255,0.22); border-radius:24px; padding:17px;
+      box-shadow:0 16px 36px rgba(0,0,0,0.45);
+    }
+    h1,h2,h3,p { margin:0; }
+    .h1 { font-size:23px; font-weight:800; }
+    .h2 { font-size:18px; font-weight:800; }
+    .h3 { font-size:15px; font-weight:700; }
+    .muted { color:var(--muted); font-size:13px; line-height:1.4; }
+    .xs { font-size:11px; color:var(--muted); }
+    .grad-text { background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+    .row { display:flex; align-items:center; gap:10px; }
+    .between { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .col { display:flex; flex-direction:column; gap:12px; }
+    .wrap { display:flex; flex-wrap:wrap; gap:8px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+
+    .btn {
+      border:none; border-radius:15px; padding:12px 14px; font-size:13px; font-weight:800; color:#fff;
+      cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; font-family:inherit;
+    }
+    .btn:active { transform:scale(0.96); }
+    .btn-grad { background:var(--grad); width:100%; }
+    .btn-accent { background:var(--grad-accent); width:100%; color:#061217; }
+    .btn-ghost {
+      background:rgba(255,255,255,0.06); border:1px solid var(--border); color:var(--text);
+      padding:9px 12px; border-radius:13px; font-size:12px; font-weight:700; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; font-family:inherit;
+    }
+    .btn-danger {
+      background:rgba(255,77,109,0.14); border:1px solid rgba(255,77,109,0.4); color:var(--danger);
+      padding:8px 11px; border-radius:12px; font-size:12px; font-weight:700; cursor:pointer;
+    }
+
+    .input,select,textarea {
+      width:100%; background:rgba(7,9,16,0.75); border:1px solid var(--border); border-radius:13px;
+      padding:11px 13px; color:var(--text); font-size:14px; outline:none; font-family:inherit;
+    }
+    label.lbl { font-size:11px; color:var(--muted); display:block; margin-bottom:4px; font-weight:700; }
+
+    .pill { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+    .pill-grad { background:var(--grad); color:#fff; }
+    .pill-accent { background:rgba(0,229,209,0.14); border:1px solid rgba(0,229,209,0.5); color:var(--accent); }
+    .pill-gold { background:rgba(255,200,87,0.15); color:var(--gold); }
+
+    .chip {
+      padding:8px 13px; border-radius:999px; font-size:12px; font-weight:700;
+      background:rgba(255,255,255,0.06); border:1px solid var(--border); color:var(--muted);
+      cursor:pointer; white-space:nowrap; font-family:inherit; display:inline-flex; align-items:center; gap:5px;
+    }
+    .chip.active { background:rgba(255,255,255,0.16); border-color:var(--p1); color:#fff; }
+
+    .icon-tile {
+      width:42px; height:42px; border-radius:14px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; color:#fff; background:var(--grad);
+    }
+    .avatars { display:flex; align-items:center; }
+    .avatar {
+      width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font-size:10px; font-weight:800; color:#fff; border:2px solid var(--bg); margin-left:-8px;
+    }
+    .avatar:first-child { margin-left:0; }
+
+    .dock {
+      position:fixed; bottom:10px; left:50%; transform:translateX(-50%);
+      width:calc(100% - 20px); max-width:460px; z-index:50;
+      background:rgba(12,15,28,0.92); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+      border:1px solid rgba(255,255,255,0.16); border-radius:22px;
+      display:grid; grid-template-columns:repeat(5,1fr); padding:6px 4px;
+      box-shadow:0 16px 40px rgba(0,0,0,0.65);
+    }
+    .dock-btn {
+      background:none; border:none; color:var(--muted); padding:7px 2px; border-radius:16px;
+      display:flex; flex-direction:column; align-items:center; gap:3px;
+      font-size:10px; font-weight:700; cursor:pointer; font-family:inherit;
+    }
+    .dock-btn.active { color:#fff; background:rgba(255,255,255,0.09); }
+    .dock-btn.active svg { color:var(--p1); }
+
+    .fab {
+      position:fixed; right:max(18px,calc(50% - 220px)); bottom:86px; z-index:45;
+      width:54px; height:54px; border-radius:18px; border:none; background:var(--grad); color:#fff;
+      display:flex; align-items:center; justify-content:center; box-shadow:0 12px 26px rgba(0,0,0,0.5); cursor:pointer;
+    }
+    .toast {
+      position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:99; max-width:92%;
+      background:#161C36; border:1px solid var(--accent); color:#fff;
+      padding:10px 15px; border-radius:14px; font-size:13px; font-weight:700;
+    }
+    .modal-bg {
+      position:fixed; inset:0; z-index:80; background:rgba(4,5,10,0.84);
+      backdrop-filter:blur(10px); display:flex; align-items:flex-end; justify-content:center;
+    }
+    .modal-sheet {
+      width:100%; max-width:480px; max-height:90vh; overflow-y:auto; background:#101426;
+      border-top-left-radius:26px; border-top-right-radius:26px; border-top:1px solid rgba(255,255,255,0.22);
+      padding:18px 16px 32px;
+    }
+    .chat-user { align-self:flex-end; max-width:82%; background:var(--grad); color:#fff; padding:10px 14px; border-radius:18px 18px 4px 18px; font-size:13px; }
+    .chat-ai { align-self:flex-start; max-width:95%; background:var(--card); border:1px solid var(--border); padding:12px 14px; border-radius:18px 18px 18px 4px; font-size:13px; line-height:1.5; white-space:pre-wrap; }
+    .progress-track { height:8px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden; }
+    .progress-fill { height:100%; border-radius:999px; background:var(--grad); transition:width .35s ease; }
+    .countdown-box { background:rgba(7,9,16,0.55); border:1px solid var(--border); border-radius:14px; padding:7px 10px; text-align:center; min-width:54px; }
+    .polaroid { background:#F7F9FF; color:#111; border-radius:16px; padding:10px 10px 14px; }
+    .polaroid-art { height:100px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:16px; text-align:center; padding:8px; }
+    .check-row { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:13px; background:rgba(255,255,255,0.04); border:1px solid var(--border); cursor:pointer; }
+    .check-row.done { opacity:0.55; text-decoration:line-through; }
+    .hidden { display:none !important; }
+    .scroll-x { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+    .scroll-x::-webkit-scrollbar { display:none; }
+    svg { flex-shrink:0; }
+  </style>
+  <script>
+    window.onerror = function(msg, url, line) {
+      var el = document.getElementById("app");
+      if (el) el.innerHTML = '<div style="padding:20px;color:#fff;"><h3>App Error</h3><p>' + msg + ' (Line ' + line + ')</p></div>';
+    };
+  </script>
+</head>
+<body>
+  <div class="ambient"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+  <div id="toast" class="toast hidden"></div>
+  <div id="app" class="shell">
+    <div style="text-align:center;padding-top:35vh;">
+      <div class="h1 grad-text">Timepass</div>
+      <p class="muted" style="margin-top:6px;">Khul raha hai...</p>
+    </div>
+  </div>
+  <div id="modal-root"></div>
+  <div id="recaptcha-container"></div>
+
+  <script>
+    const FIREBASE_CONFIG = { apiKey:"", authDomain:"", projectId:"", storageBucket:"", messagingSenderId:"", appId:"" };
+    const OWNER_EMAIL = "owner@timepass.app";
+    const OWNER_PHONE = "+919999999999";
+    const SUPPORT_EMAIL = "support@timepass.app";
+    const IS_FIREBASE_READY = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+
+    const ICONS = {
+      home:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+      plans:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+      fun:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 3.8M12 12L5.5 15.8"/></svg>',
+      ai:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>',
+      support:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
+      plus:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>',
+      map:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+      share:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+      zap:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      wallet:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 12h6"/></svg>',
+      check:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>'
+    };
+
+    (function setupPWA() {
+      try {
+        var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='#070910'/><path d='M28 32h44v10H56v32H44V42H28z' fill='#FF2E93'/><circle cx='72' cy='69' r='7' fill='#00E5D1'/></svg>";
+        var manifest = { name:"Timepass", short_name:"Timepass", start_url:".", display:"standalone", background_color:"#070910", theme_color:"#070910", icons:[{src:"data:image/svg+xml;base64,"+btoa(svg),sizes:"192x192",type:"image/svg+xml"}] };
+        document.getElementById("pwa-manifest").href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type:"application/manifest+json"}));
+      } catch(e) {}
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", function(e) { e.preventDefault(); deferredInstallPrompt = e; render(); });
+
+    let fbAuth = null, fbDb = null, fbAiModel = null, fbFns = {};
+    async function initFirebase() {
+      if (!IS_FIREBASE_READY) return;
+      const appMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js");
+      const authMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+      const fsMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+      const aiMod = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js");
+      const app = appMod.initializeApp(FIREBASE_CONFIG);
+      fbAuth = authMod.getAuth(app);
+      fbDb = fsMod.getFirestore(app);
+      try {
+        const ai = aiMod.getAI(app, { backend: new aiMod.GoogleAIBackend() });
+        fbAiModel = aiMod.getGenerativeModel(ai, {
+          model: "gemini-2.5-flash",
+          systemInstruction: "Tum 'Timepass AI Dost' ho — Indian doston ke group ka smart outing aur travel assistant. Hinglish mein short practical tips aur budget do."
+        });
+      } catch(e) {}
+      fbFns = Object.assign({}, authMod, fsMod);
+    }
+
+    const IDEA_TEMPLATES = [
+      { id:"t1", type:"FUTURE_TRIP", title:"Vaishno Devi Yatra", place:"Katra, Jammu", days:4, irctcEst:1150, redbusEst:1350, cabEst:1800, hotelBudget:1200, hotelLux:3200, foodPerDay:450, ticketPerHead:0, weather:"Thandi (5°C-14°C)", tip:"IRCTC Vande Bharat ya Sleeper + Katra hotel best hai.", itinerary:["Day 1: IRCTC Train","Day 2: Bhawan Yatra","Day 3: Bhairon Baba","Day 4: Return"] },
+      { id:"t2", type:"FUTURE_TRIP", title:"Goa Beach Madness", place:"North & South Goa", days:4, irctcEst:1600, redbusEst:1900, cabEst:2400, hotelBudget:1800, hotelLux:4500, foodPerDay:750, ticketPerHead:500, weather:"Sunny (28°C)", tip:"Scooty rent (₹400/day) cab se 5x sasta padega!", itinerary:["Day 1: Baga Sunset","Day 2: Water Sports","Day 3: South Goa","Day 4: Return"] },
+      { id:"t3", type:"FUTURE_TRIP", title:"Manali & Solang Chill", place:"Manali, Himachal", days:4, irctcEst:900, redbusEst:1450, cabEst:3200, hotelBudget:1400, hotelLux:3800, foodPerDay:550, ticketPerHead:600, weather:"Snowy (2°C)", tip:"redBus AC Volvo raat mein best rehti hai.", itinerary:["Day 1: Volvo Bus","Day 2: Mall Road","Day 3: Solang Snow","Day 4: Return"] },
+      { id:"t4", type:"FUTURE_TRIP", title:"Rishikesh Rafting", place:"Rishikesh, UK", days:2, irctcEst:450, redbusEst:650, cabEst:1600, hotelBudget:1100, hotelLux:2800, foodPerDay:450, ticketPerHead:1000, weather:"Pleasant (16°C)", tip:"Rafting + Camp combo ₹1500/head mein milta hai.", itinerary:["Day 1: River Camp","Day 2: Rafting & Aarti"] },
+      { id:"t5", type:"WEEKLY", title:"Saturday Movie + Cafe", place:"Nearest PVR / INOX", days:1, irctcEst:0, redbusEst:0, cabEst:400, hotelBudget:0, hotelLux:0, foodPerDay:450, ticketPerHead:380, weather:"Indoor AC", tip:"Morning show ₹150 sasta padta hai!", itinerary:["07:30 PM: Coffee","08:15 PM: Movie","11:00 PM: Momos"] },
+      { id:"t6", type:"WEEKLY", title:"Bowling + Arcade Battle", place:"Timezone / Smaaash", days:1, irctcEst:0, redbusEst:0, cabEst:350, hotelBudget:0, hotelLux:0, foodPerDay:400, ticketPerHead:550, weather:"Indoor Fun", tip:"Combo card lene par extra credits milte hain!", itinerary:["05:30 PM: Bowling","07:00 PM: Arcade"] }
+    ];
+
+    const TRUTH_DARES = [
+      "TRUTH: Group mein sabse zyada late kaun aata hai? Uska ek secret batao!",
+      "DARE: Group ke sabse kanjoos dost ko ₹10 UPI karo 'Charity' likh kar!",
+      "TRUTH: Last trip par kaunsi baat kisi ko nahi batayi?",
+      "DARE: Apne Instagram par selfie story daalo caption 'Timepass Gang!' ke saath!",
+      "NHIE: Kabhi bina bataye trip plan cancel kiya hai? Haath uthao!"
+    ];
+
+    const WHEEL_ITEMS = [
+      { label:"Movie Night", color:"#FF6B35", place:"PVR / INOX Mall" },
+      { label:"Chai Tapri", color:"#FF2E93", place:"Famous Chai Spot" },
+      { label:"Food Raid", color:"#8A4FFF", place:"Street Food Market" },
+      { label:"Bowling", color:"#00E5D1", place:"Timezone Arcade" },
+      { label:"Long Drive", color:"#FFC857", place:"Highway Dhaba" },
+      { label:"Gaming", color:"#00BBF9", place:"Gaming Arena" }
+    ];
+
+    function addDaysISO(days) { return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10); }
+    const STORE_KEY = "timepass_v4_store";
+    const defaultData = {
+      upiId: "",
+      piggySaved: { m1: 1800, m2: 1200, m3: 900, m4: 1500 },
+      members: [
+        { id:"m1", uid:"demo_admin", name:"Nitin (Admin)", email:OWNER_EMAIL, phone:OWNER_PHONE, insta:"nitin.official", role:"ADMIN", status:"ACTIVE", mood:"Chai peene chalo ☕" },
+        { id:"m2", uid:"demo_v1", name:"Rahul", email:"rahul@gmail.com", phone:"", insta:"rahul_vibes", role:"VIEWER", status:"ACTIVE", mood:"Free hoon 😎" },
+        { id:"m3", uid:"demo_v2", name:"Aman", email:"aman@gmail.com", phone:"", insta:"aman.clicks", role:"VIEWER", status:"ACTIVE", mood:"Trip mode ON ✈️" },
+        { id:"m4", uid:"demo_v3", name:"Priya", email:"priya@gmail.com", phone:"", insta:"priya_diaries", role:"EDITOR", status:"ACTIVE", mood:"Movie night? 🎬" }
+      ],
+      plans: [
+        {
+          id:"p1", type:"WEEKLY", title:"Saturday Movie + Cafe", placeOrDestination:"PVR Select Citywalk, Delhi",
+          movieName:"Blockbuster Night", startDate:addDaysISO(2), endDate:addDaysISO(2), timeText:"08:30 PM",
+          participantIds:["m1","m2","m3","m4"], ticketPricePerPerson:380, trainPrice:0, busPrice:0, cabPrice:400,
+          stayCost:0, foodCost:1600, otherCost:200, priceUpdatedAt:Date.now()-3600000, priceSource:"Admin Verified",
+          notes:"8:00 PM gate pe milna hai.", instaReels:[],
+          checklist:[{id:"c1",text:"BookMyShow QR tickets save",done:true},{id:"c2",text:"Power bank",done:false}],
+          itinerary:["08:00 PM - Mall Meetup","08:30 PM - Movie Show","11:15 PM - Chai"]
+        },
+        {
+          id:"p2", type:"FUTURE_TRIP", title:"Vaishno Devi Yatra", placeOrDestination:"Katra, Jammu",
+          movieName:"", startDate:addDaysISO(28), endDate:addDaysISO(31), timeText:"09:00 PM",
+          participantIds:["m1","m2","m3","m4"], ticketPricePerPerson:0, trainPrice:4600, busPrice:0, cabPri
